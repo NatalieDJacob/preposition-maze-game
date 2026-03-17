@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hogwarts Anime Preposition Maze</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1a1a2e;
+            color: #e0e0e0;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        #game-container {
+            background-color: #16213e;
+            border: 3px solid #0f3460;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        h1, h2, h3 { color: #e94560; text-align: center; }
+        .screen { display: none; }
+        .active { display: block; }
+        
+        /* Instructions Styling */
+        .instructions-box {
+            background-color: #0f3460;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border: 1px solid #e94560;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+        .instructions-box h3 { margin-top: 0; color: #ffb400; }
+        .instructions-box ul { padding-left: 20px; }
+        .instructions-box li { margin-bottom: 8px; }
+
+        .avatar-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .avatar-option {
+            background-color: #0f3460;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            font-size: 14px;
+        }
+        .avatar-option:hover { background-color: #1a4a85; }
+        .avatar-option.selected { border-color: #e94560; background-color: #1a4a85; }
+        input[type="text"] {
+            width: calc(100% - 20px);
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            border: none;
+            font-size: 16px;
+        }
+        button {
+            background-color: #e94560;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 10px;
+            transition: background-color 0.3s;
+        }
+        button:hover { background-color: #d13d56; }
+        button:disabled { background-color: #555; cursor: not-allowed; }
+        #hud {
+            display: flex;
+            justify-content: space-between;
+            background-color: #0f3460;
+            padding: 10px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .question-text { font-size: 18px; margin-bottom: 20px; background: #0f3460; padding: 15px; border-radius: 8px; }
+        .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .option-btn { background-color: #1a4a85; font-size: 16px; }
+        .option-btn:hover { background-color: #2a6aba; }
+        #narration {
+            font-style: italic;
+            color: #ffb400;
+            margin-bottom: 20px;
+            text-align: center;
+            min-height: 50px;
+            font-size: 18px;
+        }
+        .petrified { color: #00ffcc; font-weight: bold; text-align: center; font-size: 22px; text-shadow: 0 0 5px #00ffcc; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; background: #0f3460; }
+        th, td { border: 1px solid #1a4a85; padding: 12px; text-align: center; }
+        th { background-color: #e94560; color: white; }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div id="start-screen" class="screen active">
+        <h1>⚡ Hogwarts Anime Preposition Maze ⚡</h1>
+        
+        <div class="instructions-box">
+            <h3>📜 The Official Student Guide</h3>
+            <p>Welcome, SMK Selirik students! With your March mid-term exams finally behind you, the Hogwarts Express is waiting at Platform 9 ¾ to take you home for the holidays. But there is one final challenge: <strong>The Preposition Maze.</strong></p>
+            <ul>
+                <li>✅ <strong>Correct Answer:</strong> <em>ZAP!</em> You blast the enemy, earn <strong>20 Points</strong>, and collect <strong>1 Magic Elixir</strong>.</li>
+                <li>❌ <strong>Wrong Answer (1st & 2nd time):</strong> The enemy hits you! You lose <strong>1 Life</strong>. <em>(If you have an Elixir, you will automatically use it to block the attack and save your life!)</em></li>
+                <li>🥶 <strong>Wrong Answer (3rd time):</strong> <strong>PETRIFICUS TOTALUS!</strong> You are petrified (frozen) for 5 seconds before the answer is revealed.</li>
+                <li>🪙 <strong>Hidden Loot:</strong> Keep an eye out for random <strong>Golden Tokens</strong> hidden in the maze for bonus points!</li>
+            </ul>
+            <p style="text-align: center; margin-bottom: 0;"><em>Survive the maze, defeat the wicked witches and wizards, and make it to the train station!</em></p>
+        </div>
+        
+        <input type="text" id="player-name" placeholder="Enter your Wizard/Witch name..." required>
+        
+        <h3 style="margin-top: 0; font-size: 18px;">Choose Your Avatar:</h3>
+        <div class="avatar-grid" id="avatar-container">
+            </div>
+        
+        <button onclick="startGame()">Start Journey</button>
+    </div>
+
+    <div id="game-screen" class="screen">
+        <div id="hud">
+            <div>🧙 <span id="hud-name"></span></div>
+            <div>❤️ Lives: <span id="hud-lives">5</span></div>
+            <div>🧪 Elixirs: <span id="hud-elixirs">0</span></div>
+            <div>🪙 Tokens: <span id="hud-tokens">0</span></div>
+            <div>⭐ Score: <span id="hud-score">0</span></div>
+        </div>
+        
+        <div id="narration">You cautiously step into the dark maze...</div>
+        
+        <div id="question-area">
+            <div class="question-text" id="question-text">Question goes here...</div>
+            <div class="options" id="options-container">
+                </div>
+        </div>
+    </div>
+
+    <div id="end-screen" class="screen">
+        <h1>🚂 Platform 9 ¾ - Summer Holidays! ☀️</h1>
+        <p style="text-align: center; font-size: 18px; color: #ffb400;">
+            You inhale the fresh air, feeling a wave of relief. You made it through the maze and reached the Hogwarts Train Station! Have a great holiday!
+        </p>
+        
+        <h2>🏆 Final Scoreboard 🏆</h2>
+        <table>
+            <tr>
+                <th>Name</th>
+                <th>Avatar</th>
+                <th>Score (Points)</th>
+                <th>Gains (Tokens)</th>
+                <th>Total Combined</th>
+            </tr>
+            <tr>
+                <td id="final-name"></td>
+                <td id="final-avatar"></td>
+                <td id="final-score"></td>
+                <td id="final-tokens"></td>
+                <td id="final-total"></td>
+            </tr>
+        </table>
+        <button onclick="location.reload()">Play Again</button>
+    </div>
+</div>
+
+<script>
+    const avatars = [
+        "1. A wizard with purple robe",
+        "2. A wizard with green robe",
+        "3. A wizard with crimson red robe",
+        "4. A wizard with blue robe and spectacles",
+        "5. A witch with long dark hair and a purple robe",
+        "6. A witch with a short but sassy look in purple robe",
+        "7. A witch with long wavy blonde hair in crimson red robe",
+        "8. A witch with medium hazel brown hair in green robe",
+        "9. A witch with medium wavy auburn brown hair in blue robe",
+        "10. A witch with silver pixie hair in crimson red robe"
+    ];
+
+    const questions = [
+        { q: "1. Jimmy was walking _____ the post office when he bumped into me.", opts: {A: "towards", B: "along", C: "across", D: "against"}, ans: "A" },
+        { q: "2. Try to see ____ far as possible. What do you notice?", opts: {A: "for", B: "from", C: "as", D: "through"}, ans: "C" },
+        { q: "3. Nora is just ____ her mother. Both are kind and compassionate.", opts: {A: "similar", B: "with", C: "after", D: "like"}, ans: "D" },
+        { q: "4. Don't rely too much ______ tuition. You must improve on your own.", opts: {A: "in", B: "on", C: "from", D: "with"}, ans: "B" },
+        { q: "5. Never dash _____ the road. Look left and right first.", opts: {A: "over", B: "across", C: "into", D: "towards"}, ans: "B" },
+        { q: "6. Although he is rebellious, Peter is not ______ the establishment.", opts: {A: "for", B: "with", C: "against", D: "to"}, ans: "C" },
+        { q: "7. You can share the reward ______ the two of you.", opts: {A: "between", B: "among", C: "with", D: "by"}, ans: "A" },
+        { q: "8. The wall has just been painted. Don't lean ______ it.", opts: {A: "towards", B: "against", C: "over", D: "through"}, ans: "B" },
+        { q: "9. The workers managed to complete their work _____ one day.", opts: {A: "beyond", B: "on", C: "within", D: "for"}, ans: "C" },
+        { q: "10. ____ the conference, Harry sneaked out to have a drink.", opts: {A: "Within", B: "Through", C: "Against", D: "During"}, ans: "D" },
+        { q: "11. The train often does not arrive _____ time.", opts: {A: "in", B: "on", C: "with", D: "by"}, ans: "B" },
+        { q: "12. Shayne rushed home just ______ time to say goodbye to his father.", opts: {A: "in", B: "on", C: "at", D: "over"}, ans: "A" },
+        { q: "13. Tell the maid to clean the car ____ a wet cloth.", opts: {A: "by", B: "from", C: "with", D: "on"}, ans: "C" },
+        { q: "14. Are you going ______ the public library today?", opts: {A: "towards", B: "to", C: "over", D: "through"}, ans: "B" },
+        { q: "15. After losing all his money, Mat seemed to be ____ a daze.", opts: {A: "on", B: "over", C: "in", D: "with"}, ans: "C" }
+    ];
+
+    let player = {
+        name: "", avatar: "", lives: 5, elixirs: 0, tokens: 0, score: 0, qIndex: 0, attempts: 0
+    };
+
+    // Initialize Avatars
+    const avatarContainer = document.getElementById('avatar-container');
+    avatars.forEach((av, index) => {
+        let div = document.createElement('div');
+        div.className = 'avatar-option';
+        div.innerText = av;
+        div.onclick = () => {
+            document.querySelectorAll('.avatar-option').forEach(el => el.classList.remove('selected'));
+            div.classList.add('selected');
+            player.avatar = av;
+        };
+        avatarContainer.appendChild(div);
+    });
+
+    function startGame() {
+        let nameInput = document.getElementById('player-name').value;
+        if (!nameInput || !player.avatar) {
+            alert("Please enter your name and select an avatar!");
+            return;
+        }
+        player.name = nameInput;
+        document.getElementById('hud-name').innerText = player.name;
+        switchScreen('start-screen', 'game-screen');
+        loadQuestion();
+    }
+
+    function switchScreen(hideId, showId) {
+        document.getElementById(hideId).classList.remove('active');
+        document.getElementById(showId).classList.add('active');
+    }
+
+    function updateHUD() {
+        document.getElementById('hud-lives').innerText = player.lives;
+        document.getElementById('hud-elixirs').innerText = player.elixirs;
+        document.getElementById('hud-tokens').innerText = player.tokens;
+        document.getElementById('hud-score').innerText = player.score;
+    }
+
+    function loadQuestion() {
+        if (player.qIndex >= questions.length || player.lives <= 0) {
+            endGame();
+            return;
+        }
+        player.attempts = 0;
+        updateHUD();
+        
+        // Random Token Event
+        let foundTokens = Math.floor(Math.random() * 3); // 0 to 2 tokens
+        if (foundTokens > 0) {
+            player.tokens += foundTokens;
+            document.getElementById('narration').innerHTML = `You found ${foundTokens} gold token(s) hiding in the bushes! <br> Suddenly, a wicked anime-style Wizard appears blocking your path!`;
+        } else {
+            document.getElementById('narration').innerHTML = `A wicked anime-style Witch leaps from the shadows! Answer to defeat her!`;
+        }
+        updateHUD();
+
+        let qData = questions[player.qIndex];
+        document.getElementById('question-text').innerText = qData.q;
+        
+        let optsContainer = document.getElementById('options-container');
+        optsContainer.innerHTML = "";
+        
+        for (let [key, value] of Object.entries(qData.opts)) {
+            let btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = `${key}. ${value}`;
+            btn.onclick = () => checkAnswer(key, btn);
+            optsContainer.appendChild(btn);
+        }
+    }
+
+    function checkAnswer(selectedKey, btnElement) {
+        let qData = questions[player.qIndex];
+        
+        if (selectedKey === qData.ans) {
+            // Correct
+            player.score += 20;
+            player.elixirs += 1;
+            document.getElementById('narration').innerHTML = `<span style="color:#00ff00;">Correct! You shot the enemy with your wand and collected an Elixir!</span>`;
+            player.qIndex++;
+            setTimeout(loadQuestion, 1500);
+        } else {
+            // Wrong
+            player.attempts++;
+            btnElement.disabled = true;
+            btnElement.style.backgroundColor = "#555";
+
+            if (player.elixirs > 0) {
+                player.elixirs--;
+                document.getElementById('narration').innerHTML = `<span style="color:#ffcc00;">Wrong answer! But you consumed an Elixir to block the magic wand attack!</span>`;
+            } else {
+                player.lives--;
+                document.getElementById('narration').innerHTML = `<span style="color:#ff0000;">Wrong answer! You were hit by a magic wand! (-1 Life)</span>`;
+            }
+            updateHUD();
+
+            if (player.attempts >= 3) {
+                petrifyPlayer(qData.ans);
+            }
+        }
+    }
+
+    function petrifyPlayer(correctAnswer) {
+        let optsContainer = document.getElementById('options-container');
+        let buttons = optsContainer.querySelectorAll('button');
+        buttons.forEach(b => b.disabled = true);
+        
+        document.getElementById('narration').innerHTML = `<div class="petrified">PETRIFICUS TOTALUS!</div> You are petrified for 5 seconds...`;
+        
+        let countdown = 5;
+        let interval = setInterval(() => {
+            countdown--;
+            if(countdown > 0) {
+                document.getElementById('narration').innerHTML = `<div class="petrified">PETRIFICUS TOTALUS!</div> You are petrified for ${countdown} seconds...`;
+            } else {
+                clearInterval(interval);
+                document.getElementById('narration').innerHTML = `<span style="color:#00ff00;">The spell wears off! The correct answer was ${correctAnswer}.</span>`;
+                player.qIndex++;
+                setTimeout(loadQuestion, 2500);
+            }
+        }, 1000);
+    }
+
+    function endGame() {
+        switchScreen('game-screen', 'end-screen');
+        document.getElementById('final-name').innerText = player.name;
+        
+        // Shorten avatar text for table
+        let shortAvatar = player.avatar.split(" in ")[0].substring(3); 
+        document.getElementById('final-avatar').innerText = player.avatar;
+        
+        document.getElementById('final-score').innerText = player.score;
+        document.getElementById('final-tokens').innerText = player.tokens;
+        document.getElementById('final-total').innerText = player.score + player.tokens;
+    }
+</script>
+
+</body>
+</html>
